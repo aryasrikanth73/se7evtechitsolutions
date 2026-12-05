@@ -1,3 +1,196 @@
+
+<!-- ==========================================
+========================================== -->
+
+<style>
+#slow-loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: #eef3f8;
+    padding: 35px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    opacity: 1;
+    transition: opacity 1.2s ease;
+}
+
+.slow-loader {
+    background: linear-gradient(
+        110deg,
+        #dce3ec 25%,
+        #f7f9fc 40%,
+        #dce3ec 55%
+    );
+    background-size: 300% 100%;
+    animation: slowShimmer 4s ease-in-out infinite;
+    border-radius: 14px;
+}
+
+@keyframes slowShimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
+.slow-loader-header {
+    height: 65px;
+    width: 100%;
+    border-radius: 40px;
+}
+
+.slow-loader-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.slow-loader-hero > div {
+    min-height: 280px;
+    border-radius: 24px;
+}
+
+.slow-loader-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.slow-loader-card {
+    height: 180px;
+    border-radius: 24px;
+}
+
+.slow-loader-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.slow-loader-section > div {
+    height: 210px;
+    border-radius: 24px;
+}
+
+.slow-loader-footer {
+    height: 100px;
+    border-radius: 20px;
+}
+
+@media(max-width: 768px) {
+    #slow-loading-screen {
+        padding: 18px;
+        gap: 18px;
+    }
+
+    .slow-loader-hero {
+        gap: 12px;
+    }
+
+    .slow-loader-hero > div {
+        min-height: 190px;
+    }
+
+    .slow-loader-grid,
+    .slow-loader-section {
+        gap: 12px;
+    }
+
+    .slow-loader-card {
+        height: 130px;
+    }
+
+    .slow-loader-section > div {
+        height: 150px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .slow-loader {
+        animation: none;
+    }
+}
+</style>
+
+<script>
+(function () {
+
+    const DELAY_TIME = 180000; // 3 minutes
+
+    const originalOverflow = document.body.style.overflow;
+
+    const loader = document.createElement('div');
+    loader.id = 'slow-loading-screen';
+
+    loader.setAttribute('aria-label', 'Loading website');
+
+    loader.innerHTML = `
+
+        <div class="slow-loader slow-loader-header"></div>
+
+        <div class="slow-loader-hero">
+            <div class="slow-loader">
+                <div style="padding:25px;">
+                    <div class="slow-loader"
+                         style="height:35px;width:75%;margin-bottom:20px;"></div>
+
+                    <div class="slow-loader"
+                         style="height:15px;width:90%;margin-bottom:15px;"></div>
+
+                    <div class="slow-loader"
+                         style="height:15px;width:90%;margin-bottom:15px;"></div>
+
+                    <div class="slow-loader"
+                         style="height:15px;width:55%;"></div>
+                </div>
+            </div>
+
+            <div class="slow-loader"></div>
+        </div>
+
+        <div class="slow-loader-grid">
+            <div class="slow-loader slow-loader-card"></div>
+            <div class="slow-loader slow-loader-card"></div>
+        </div>
+
+        <div class="slow-loader-section">
+            <div class="slow-loader"></div>
+            <div class="slow-loader"></div>
+        </div>
+
+        <div class="slow-loader-grid">
+            <div class="slow-loader slow-loader-card"></div>
+            <div class="slow-loader slow-loader-card"></div>
+        </div>
+
+        <div class="slow-loader-footer slow-loader"></div>
+
+    `;
+
+    document.body.appendChild(loader);
+
+    document.body.style.overflow = 'hidden';
+
+    // Display skeleton for 3 minutes
+    setTimeout(function () {
+
+        loader.style.opacity = '0';
+
+        setTimeout(function () {
+
+            loader.remove();
+
+            document.body.style.overflow = originalOverflow;
+
+        }, 1200);
+
+    }, DELAY_TIME);
+
+})();
+</script>
+<!-- ==========================================
+========================================== -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
