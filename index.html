@@ -1,23 +1,30 @@
 
-<!-- ==========================================
-========================================== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Server Error</title>
 
 <style>
-#slow-loading-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 999999;
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
     background: #eef3f8;
-    padding: 35px;
-    overflow-y: auto;
+    font-family: Arial, sans-serif;
+}
+
+#lazy-loader {
     display: flex;
     flex-direction: column;
     gap: 28px;
-    opacity: 1;
-    transition: opacity 1.2s ease;
 }
 
-.slow-loader {
+.skeleton {
     background: linear-gradient(
         110deg,
         #dce3ec 25%,
@@ -25,170 +32,251 @@
         #dce3ec 55%
     );
     background-size: 300% 100%;
-    animation: slowShimmer 4s ease-in-out infinite;
-    border-radius: 14px;
+    animation: shimmer 4s ease-in-out infinite;
+    border-radius: 16px;
 }
 
-@keyframes slowShimmer {
+@keyframes shimmer {
     0% { background-position: 100% 0; }
     100% { background-position: -100% 0; }
 }
 
-.slow-loader-header {
-    height: 65px;
-    width: 100%;
+.header {
+    height: 70px;
     border-radius: 40px;
 }
 
-.slow-loader-hero {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-}
-
-.slow-loader-hero > div {
-    min-height: 280px;
-    border-radius: 24px;
-}
-
-.slow-loader-grid {
+.hero, .cards, .split {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 25px;
 }
 
-.slow-loader-card {
-    height: 180px;
-    border-radius: 24px;
+.hero .skeleton {
+    height: 350px;
 }
 
-.slow-loader-section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
+.card {
+    height: 200px;
 }
 
-.slow-loader-section > div {
-    height: 210px;
-    border-radius: 24px;
+.split .skeleton {
+    height: 250px;
 }
 
-.slow-loader-footer {
-    height: 100px;
-    border-radius: 20px;
+.footer {
+    height: 120px;
+}
+
+/* SERVER ERROR SCREEN */
+
+#error-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 25px;
+    z-index: 9999;
+}
+
+.error-content {
+    max-width: 550px;
+}
+
+.error-code {
+    font-size: clamp(65px, 12vw, 110px);
+    font-weight: 800;
+    color: #dc3545;
+    margin: 0;
+    letter-spacing: -5px;
+}
+
+.error-content h2 {
+    color: #1e293b;
+    font-size: 26px;
+    margin: 15px 0;
+}
+
+.error-content p {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.error-divider {
+    width: 65px;
+    height: 4px;
+    background: #dc3545;
+    margin: 25px auto;
+    border-radius: 10px;
+}
+
+.error-id {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 25px;
 }
 
 @media(max-width: 768px) {
-    #slow-loading-screen {
-        padding: 18px;
-        gap: 18px;
+    body {
+        padding: 15px;
     }
 
-    .slow-loader-hero {
+    .hero, .cards, .split {
         gap: 12px;
     }
 
-    .slow-loader-hero > div {
-        min-height: 190px;
+    .hero .skeleton {
+        height: 220px;
     }
 
-    .slow-loader-grid,
-    .slow-loader-section {
-        gap: 12px;
+    .card {
+        height: 140px;
     }
 
-    .slow-loader-card {
-        height: 130px;
-    }
-
-    .slow-loader-section > div {
-        height: 150px;
+    .split .skeleton {
+        height: 170px;
     }
 }
 
 @media(prefers-reduced-motion: reduce) {
-    .slow-loader {
+    .skeleton {
         animation: none;
     }
 }
 </style>
+</head>
+
+<body>
+
+<!-- LAZY LOADING -->
+<div id="lazy-loader">
+
+    <div class="skeleton header"></div>
+
+    <div class="hero">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+    </div>
+
+    <div class="cards">
+        <div class="skeleton card"></div>
+        <div class="skeleton card"></div>
+    </div>
+
+    <div class="split">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+    </div>
+
+    <div class="cards">
+        <div class="skeleton card"></div>
+        <div class="skeleton card"></div>
+    </div>
+
+    <div class="skeleton footer"></div>
+
+</div>
+
+<!-- SERVER ERROR -->
+<div id="error-screen">
+
+    <div class="error-content">
+
+        <h1 class="error-code">500</h1>
+
+        <div class="error-divider"></div>
+
+        <h2>Internal Server Error</h2>
+
+        <p>
+            We're sorry, but something went wrong on our server.
+            The server encountered an unexpected condition
+            that prevented it from fulfilling your request.
+        </p>
+
+        <p>
+            Please try again later.
+        </p>
+
+        <div class="error-id">
+            HTTP ERROR 500
+        </div>
+
+    </div>
+
+</div>
 
 <script>
 (function () {
 
-    const DELAY_TIME = 180000; // 3 minutes
+    const LOADING_TIME = 10000; // 10 seconds
 
-    const originalOverflow = document.body.style.overflow;
-
-    const loader = document.createElement('div');
-    loader.id = 'slow-loading-screen';
-
-    loader.setAttribute('aria-label', 'Loading website');
-
-    loader.innerHTML = `
-
-        <div class="slow-loader slow-loader-header"></div>
-
-        <div class="slow-loader-hero">
-            <div class="slow-loader">
-                <div style="padding:25px;">
-                    <div class="slow-loader"
-                         style="height:35px;width:75%;margin-bottom:20px;"></div>
-
-                    <div class="slow-loader"
-                         style="height:15px;width:90%;margin-bottom:15px;"></div>
-
-                    <div class="slow-loader"
-                         style="height:15px;width:90%;margin-bottom:15px;"></div>
-
-                    <div class="slow-loader"
-                         style="height:15px;width:55%;"></div>
-                </div>
-            </div>
-
-            <div class="slow-loader"></div>
-        </div>
-
-        <div class="slow-loader-grid">
-            <div class="slow-loader slow-loader-card"></div>
-            <div class="slow-loader slow-loader-card"></div>
-        </div>
-
-        <div class="slow-loader-section">
-            <div class="slow-loader"></div>
-            <div class="slow-loader"></div>
-        </div>
-
-        <div class="slow-loader-grid">
-            <div class="slow-loader slow-loader-card"></div>
-            <div class="slow-loader slow-loader-card"></div>
-        </div>
-
-        <div class="slow-loader-footer slow-loader"></div>
-
-    `;
-
-    document.body.appendChild(loader);
-
-    document.body.style.overflow = 'hidden';
-
-    // Display skeleton for 3 minutes
     setTimeout(function () {
 
-        loader.style.opacity = '0';
+        document.getElementById('lazy-loader').style.display = 'none';
 
-        setTimeout(function () {
+        document.getElementById('error-screen').style.display = 'flex';
 
-            loader.remove();
+        document.body.style.background = '#ffffff';
 
-            document.body.style.overflow = originalOverflow;
-
-        }, 1200);
-
-    }, DELAY_TIME);
+    }, LOADING_TIME);
 
 })();
 </script>
-<!-- ==========================================
-========================================== -->
 
+<script>
+(function () {
+
+    // Disable right-click context menu
+    document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+    });
+
+    // Disable common developer tool shortcuts
+    document.addEventListener('keydown', function (e) {
+
+        const key = e.key.toLowerCase();
+
+        // F12
+        if (e.key === 'F12') {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        // Ctrl + Shift + I / J / C
+        if (
+            e.ctrlKey &&
+            e.shiftKey &&
+            ['i', 'j', 'c'].includes(key)
+        ) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        // Ctrl + U (View Source)
+        if (e.ctrlKey && key === 'u') {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        // Ctrl + S (Save Page)
+        if (e.ctrlKey && key === 's') {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+    }, true);
+
+})();
+</script>
+
+</body>
+</html>
